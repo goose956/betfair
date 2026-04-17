@@ -1,0 +1,11 @@
+data/raw/
+data/parsed/
+models/*.pkl
+models/*.lgb
+models/*.txt
+notebooks/.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
