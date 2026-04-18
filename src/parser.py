@@ -127,10 +127,16 @@ def parse_directory(input_dir: Path, output_dir: Path) -> None:
     """Walk input_dir for .bz2 files and write one parquet per race to output_dir."""
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    files = sorted(input_dir.rglob("*.bz2"))
+    # Betfair market files are named "1.<market_id>.bz2". Event-level metadata
+    # files in the archive are named "<event_id>.bz2" (no leading "1.") and
+    # don't contain tick data -- skip them.
+    all_bz2 = sorted(input_dir.rglob("*.bz2"))
+    files   = [p for p in all_bz2 if p.name.startswith("1.")]
+    skipped = len(all_bz2) - len(files)
     if not files:
-        print(f"No .bz2 files found under {input_dir}")
+        print(f"No market .bz2 files (1.*.bz2) found under {input_dir}")
         return
+    print(f"Found {len(files)} market files (skipping {skipped} non-market files)")
 
     manifest_rows = []
 
